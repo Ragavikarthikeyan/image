@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProImage Editor | Advanced Image Processing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --dark: #2A2D43;
+            --light: #F5F7FF;
+            --gray: #8C8EA4;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            bottom: -8px;
+            left: 0;
+            border-radius: 2px;
+        }
+
+        /* Page Container */
+        .page-container {
+            display: none;
+            min-height: 100vh;
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        .page-container.active {
+            display: block;
+        }
+
+        /* Home Page */
+        .hero {
+            padding: 6rem 5% 4rem;
+            background: linear-gradient(rgba(108, 99, 255, 0.05), rgba(255, 101, 132, 0.05)), url('https://images.unsplash.com/photo-1558655146-9f40138edfeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1932&q=80');
+            background-size: cover;
+            background-position: center;
+            border-radius: 0 0 30px 30px;
+            text-align: center;
+            color: white;
+            margin-bottom: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(42, 45, 67, 0.7);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .cta-button:hover {
+            background: #5a52e0;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(108, 99, 255, 0.4);
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 0 5%;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Editor Page */
+        .editor-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0 5%;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .image-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .controls-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--gray);
+            border-radius: 15px;
+            padding: 3rem 1rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+            transition: color 0.3s;
+        }
+
+        .upload-area:hover i {
+            color: var(--primary);
+        }
+
+        .image-preview-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .placeholder-image {
+            font-size: 5rem;
+            color: var(--gray);
+        }
+
+        .control-group {
+            margin-bottom: 2rem;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .slider-container input {
+            flex: 1;
+            margin-right: 1rem;
+        }
+
+        .slider-value {
+            width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a52e0;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #e55a74;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        /* Gallery Page */
+        .gallery-container {
+            padding: 0 5%;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .gallery-categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .category-btn {
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .gallery-item {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            background: white;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-item p {
+            padding: 1.2rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* About Page */
+        .about-container {
+            padding: 0 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .about-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .about-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 4rem;
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .about-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        .about-text p {
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            color: var(--gray);
+        }
+
+        .about-image {
+            flex: 1;
+            min-width: 300px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .team {
+            text-align: center;
+            margin-top: 5rem;
+        }
+
+        .team h3 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 3rem;
+        }
+
+        .team-members {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .team-member {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            width: 250px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .team-member img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1.5rem;
+            border: 5px solid rgba(108, 99, 255, 0.1);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 1rem 5%;
+            }
+            
+            .nav-links {
+                margin-top: 1.5rem;
+            }
+            
+            .nav-links li {
+                margin-left: 1.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .editor-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-camera-retro"></i>
+            ProImage Editor
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home" class="nav-link active" data-page="home">Home</a></li>
+            <li><a href="#editor" class="nav-link" data-page="editor">Editor</a></li>
+            <li><a href="#gallery" class="nav-link" data-page="gallery">Gallery</a></li>
+            <li><a href="#about" class="nav-link" data-page="about">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page-container active">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Advanced Image Editing Made Simple</h1>
+                <p>Upload, edit, and transform your images with our powerful yet easy-to-use editing tools. Apply filters, crop, rotate, and download in high quality.</p>
+                <a href="#editor" class="cta-button start-editing-btn">Start Editing Now <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <h3>Advanced Filters</h3>
+                <p>Apply grayscale, blur, brightness, contrast and more with real-time preview.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-crop-alt"></i>
+                </div>
+                <h3>Crop & Rotate</h3>
+                <p>Precisely crop your images and rotate them to any angle you need.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-download"></i>
+                </div>
+                <h3>Download as PNG</h3>
+                <p>Export your edited images in high-quality PNG format with a single click.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Editor Page -->
+    <div id="editor" class="page-container">
+        <div class="editor-container">
+            <div class="image-section">
+                <h2 class="section-title"><i class="fas fa-image"></i> Image Preview</h2>
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Click to Upload Image</h3>
+                    <p>or drag and drop JPG, PNG files</p>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                </div>
+                <div class="image-preview-container">
+                    <img id="imagePreview" src="" alt="Preview">
+                    <div class="placeholder-image">
+                        <i class="fas fa-image"></i>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="resetBtn"><i class="fas fa-redo"></i> Reset</button>
+                    <button class="btn btn-outline" id="undoBtn"><i class="fas fa-undo"></i> Undo</button>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h2 class="section-title"><i class="fas fa-sliders-h"></i> Editing Controls</h2>
+                
+                <div class="control-group">
+                    <label class="control-label">Filters</label>
+                    <div class="button-group">
+                        <button class="btn btn-outline filter-btn" data-filter="grayscale">Grayscale</button>
+                        <button class="btn btn-outline filter-btn" data-filter="blur">Blur</button>
+                        <button class="btn btn-outline filter-btn" data-filter="sepia">Sepia</button>
+                        <button class="btn btn-outline filter-btn" data-filter="invert">Invert</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Brightness: <span id="brightnessValue">100</span>%</label>
+                    <div class="slider-container">
+                        <input type="range" id="brightnessSlider" min="0" max="200" value="100">
+                        <span class="slider-value" id="brightnessDisplay">100%</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Contrast: <span id="contrastValue">100</span>%</label>
+                    <div class="slider-container">
+                        <input type="range" id="contrastSlider" min="0" max="200" value="100">
+                        <span class="slider-value" id="contrastDisplay">100%</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Rotation: <span id="rotationValue">0</span>°</label>
+                    <div class="slider-container">
+                        <input type="range" id="rotationSlider" min="0" max="360" value="0">
+                        <span class="slider-value" id="rotationDisplay">0°</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Crop Tools</label>
+                    <div class="button-group">
+                        <button class="btn btn-outline" id="cropBtn"><i class="fas fa-crop-alt"></i> Crop</button>
+                        <button class="btn btn-outline" id="flipHorizontalBtn"><i class="fas fa-arrows-alt-h"></i> Flip H</button>
+                        <button class="btn btn-outline" id="flipVerticalBtn"><i class="fas fa-arrows-alt-v"></i> Flip V</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary download-btn" id="downloadBtn">
+                    <i class="fas fa-download"></i> Download as PNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Page -->
+    <div id="gallery" class="page-container">
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <h2>Image Gallery</h2>
+                <p>Browse our collection of curated images. Click on any image to edit it.</p>
+            </div>
+
+            <div class="gallery-categories">
+                <button class="category-btn active" data-category="all">All Images</button>
+                <button class="category-btn" data-category="nature">Nature</button>
+                <button class="category-btn" data-category="urban">Urban</button>
+                <button class="category-btn" data-category="abstract">Abstract</button>
+            </div>
+
+            <div class="gallery-grid">
+                <!-- Gallery items will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page-container">
+        <div class="about-container">
+            <div class="about-header">
+                <h2>About ProImage Editor</h2>
+                <p>Learn more about our mission and the team behind this powerful editing tool</p>
+            </div>
+
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Revolutionizing Image Editing</h3>
+                    <p>ProImage Editor is a cutting-edge web-based image editing tool designed to make professional-grade editing accessible to everyone. Our platform combines powerful editing capabilities with an intuitive interface.</p>
+                    <p>Whether you're a professional photographer looking to make quick adjustments or a social media enthusiast wanting to enhance your photos, ProImage Editor provides all the tools you need in one place.</p>
+                    <p>Our tool runs entirely in your browser, ensuring your images never leave your device and your privacy is protected. All processing happens locally using advanced JavaScript algorithms.</p>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1555099962-4199c345e5dd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="About ProImage Editor">
+                </div>
+            </div>
+
+            <div class="team">
+                <h3>Meet Our Team</h3>
+                <div class="team-members">
+                    <div class="team-member">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Team Member">
+                        <h4>Alex Johnson</h4>
+                        <p>Lead Developer</p>
+                    </div>
+                    <div class="team-member">
+                        <img src="https://images.unsplash.com/photo-1494790108755-2616c113a1c2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Team Member">
+                        <h4>Sarah Miller</h4>
+                        <p>UI/UX Designer</p>
+                    </div>
+                    <div class="team-member">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Team Member">
+                        <h4>Michael Chen</h4>
+                        <p>Image Processing Expert</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ProImage Editor</h3>
+                <p>Advanced image editing tools for professionals and enthusiasts.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#editor">Editor</a></li>
+                    <li><a href="#gallery">Gallery</a></li>
+                    <li><a href="#about">About</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul class="footer-links">
+                    <li><i class="fas fa-envelope"></i> support@proimageeditor.com</li>
+                    <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                    <li><i class="fas fa-map-marker-alt"></i> San Francisco, CA</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2023 ProImage Editor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Page Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show the selected page
+                const pageId = this.getAttribute('data-page');
+                document.querySelectorAll('.page-container').forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById(pageId).classList.add('active');
+                
+                // Special handling for the "Start Editing" button
+                if (this.classList.contains('start-editing-btn') || this.textContent.includes('Start Editing')) {
+                    document.querySelectorAll('.nav-link').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    document.querySelector('[data-page="editor"]').classList.add('active');
+                    
+                    document.querySelectorAll('.page-container').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    document.getElementById('editor').classList.add('active');
+                }
+            });
+        });
+
+        // Image Editor Functionality
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadArea = document.getElementById('uploadArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const placeholderImage = document.querySelector('.placeholder-image');
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const brightnessValue = document.getElementById('brightnessValue');
+        const brightnessDisplay = document.getElementById('brightnessDisplay');
+        const contrastSlider = document.getElementById('contrastSlider');
+        const contrastValue = document.getElementById('contrastValue');
+        const contrastDisplay = document.getElementById('contrastDisplay');
+        const rotationSlider = document.getElementById('rotationSlider');
+        const rotationValue = document.getElementById('rotationValue');
+        const rotationDisplay = document.getElementById('rotationDisplay');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cropBtn = document.getElementById('cropBtn');
+        const flipHorizontalBtn = document.getElementById('flipHorizontalBtn');
+        const flipVerticalBtn = document.getElementById('flipVerticalBtn');
+        const undoBtn = document.getElementById('undoBtn');
+
+        let currentImage = null;
+        let originalImage = null;
+        let history = [];
+        let currentFilter = '';
+        let isFlippedHorizontal = false;
+        let isFlippedVertical = false;
+
+        // Upload image
+        uploadArea.addEventListener('click', () => {
+            imageUpload.click();
+        });
+
+        imageUpload.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    placeholderImage.style.display = 'none';
+                    currentImage = imagePreview.src;
+                    originalImage = imagePreview.src;
+                    
+                    // Save to history
+                    history = [];
+                    saveToHistory();
+                    
+                    // Reset all controls
+                    resetControls();
+                };
+                
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#6C63FF';
+            uploadArea.style.backgroundColor = 'rgba(108, 99, 255, 0.05)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#8C8EA4';
+            uploadArea.style.backgroundColor = 'transparent';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#8C8EA4';
+            uploadArea.style.backgroundColor = 'transparent';
+            
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                const file = e.dataTransfer.files[0];
+                
+                if (file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                        placeholderImage.style.display = 'none';
+                        currentImage = imagePreview.src;
+                        originalImage = imagePreview.src;
+                        
+                        // Save to history
+                        history = [];
+                        saveToHistory();
+                        
+                        // Reset all controls
+                        resetControls();
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // Update brightness
+        brightnessSlider.addEventListener('input', function() {
+            const value = this.value;
+            brightnessValue.textContent = value;
+            brightnessDisplay.textContent = `${value}%`;
+            applyFilters();
+        });
+
+        // Update contrast
+        contrastSlider.addEventListener('input', function() {
+            const value = this.value;
+            contrastValue.textContent = value;
+            contrastDisplay.textContent = `${value}%`;
+            applyFilters();
+        });
+
+        // Update rotation
+        rotationSlider.addEventListener('input', function() {
+            const value = this.value;
+            rotationValue.textContent = value;
+            rotationDisplay.textContent = `${value}°`;
+            applyFilters();
+        });
+
+        // Apply filter buttons
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentFilter = this.getAttribute('data-filter');
+                
+                // Toggle active state
+                filterBtns.forEach(b => b.classList.remove('btn-primary'));
+                filterBtns.forEach(b => b.classList.add('btn-outline'));
+                
+                if (this.classList.contains('btn-outline')) {
+                    this.classList.remove('btn-outline');
+                    this.classList.add('btn-primary');
+                }
+                
+                applyFilters();
+            });
+        });
+
+        // Apply filters to image
+        function applyFilters() {
+            if (!imagePreview.src) return;
+            
+            // Save current state to history before applying new changes
+            saveToHistory();
+            
+            let filterValue = '';
+            
+            // Apply selected filter
+            switch(currentFilter) {
+                case 'grayscale':
+                    filterValue += 'grayscale(100%) ';
+                    break;
+                case 'sepia':
+                    filterValue += 'sepia(100%) ';
+                    break;
+                case 'invert':
+                    filterValue += 'invert(100%) ';
+                    break;
+                case 'blur':
+                    filterValue += 'blur(5px) ';
+                    break;
+            }
+            
+            // Apply brightness and contrast
+            filterValue += `brightness(${brightnessSlider.value}%) contrast(${contrastSlider.value}%)`;
+            
+            // Apply the filters
+            imagePreview.style.filter = filterValue;
+            
+            // Apply rotation
+            imagePreview.style.transform = `rotate(${rotationSlider.value}deg) scaleX(${isFlippedHorizontal ? -1 : 1}) scaleY(${isFlippedVertical ? -1 : 1})`;
+        }
+
+        // Reset all controls
+        resetBtn.addEventListener('click', function() {
+            resetControls();
+            applyFilters();
+        });
+
+        function resetControls() {
+            brightnessSlider.value = 100;
+            brightnessValue.textContent = '100';
+            brightnessDisplay.textContent = '100%';
+            
+            contrastSlider.value = 100;
+            contrastValue.textContent = '100';
+            contrastDisplay.textContent = '100%';
+            
+            rotationSlider.value = 0;
+            rotationValue.textContent = '0';
+            rotationDisplay.textContent = '0°';
+            
+            currentFilter = '';
+            filterBtns.forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-outline');
+            });
+            
+            isFlippedHorizontal = false;
+            isFlippedVertical = false;
+            
+            if (originalImage) {
+                imagePreview.src = originalImage;
+                saveToHistory();
+            }
+        }
+
+        // Crop functionality (simplified for this demo)
+        cropBtn.addEventListener('click', function() {
+            if (!imagePreview.src) return;
+            
+            alert('Crop tool activated! For this demo, we simulate cropping by applying a zoom effect. In a full implementation, this would allow you to select an area to crop.');
+            
+            // Simulate cropping by applying a zoom transform
+            imagePreview.style.transform = `${imagePreview.style.transform} scale(1.2)`;
+            saveToHistory();
+        });
+
+        // Flip horizontal
+        flipHorizontalBtn.addEventListener('click', function() {
+            isFlippedHorizontal = !isFlippedHorizontal;
+            applyFilters();
+        });
+
+        // Flip vertical
+        flipVerticalBtn.addEventListener('click', function() {
+            isFlippedVertical = !isFlippedVertical;
+            applyFilters();
+        });
+
+        // Undo functionality
+        undoBtn.addEventListener('click', function() {
+            if (history.length > 1) {
+                history.pop(); // Remove current state
+                const previousState = history.pop(); // Get previous state
+                
+                if (previousState) {
+                    imagePreview.src = previousState;
+                    saveToHistory();
+                }
+            }
+        });
+
+        // Save current image state to history
+        function saveToHistory() {
+            // Create a canvas to save the current state
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                
+                // Apply current transformations to canvas
+                ctx.filter = imagePreview.style.filter || 'none';
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(parseInt(rotationSlider.value) * Math.PI / 180);
+                ctx.scale(isFlippedHorizontal ? -1 : 1, isFlippedVertical ? -1 : 1);
+                ctx.translate(-canvas.width / 2, -canvas.height / 2);
+                
+                // Apply brightness and contrast
+                ctx.filter = `brightness(${brightnessSlider.value}%) contrast(${contrastSlider.value}%) ${currentFilter ? currentFilter + '(100%)' : ''}`;
+                
+                ctx.drawImage(img, 0, 0);
+                
+                // Save to history
+                history.push(canvas.toDataURL());
+            };
+            
+            img.src = originalImage;
+        }
+
+        // Download image as PNG
+        downloadBtn.addEventListener('click', function() {
+            if (!imagePreview.src || imagePreview.src.includes('data:image') === false) {
+                alert('Please upload an image first!');
+                return;
+            }
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                
+                // Apply current transformations to canvas
+                ctx.filter = imagePreview.style.filter || 'none';
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(parseInt(rotationSlider.value) * Math.PI / 180);
+                ctx.scale(isFlippedHorizontal ? -1 : 1, isFlippedVertical ? -1 : 1);
+                ctx.translate(-canvas.width / 2, -canvas.height / 2);
+                
+                // Apply filters
+                ctx.filter = `brightness(${brightnessSlider.value}%) contrast(${contrastSlider.value}%)`;
+                if (currentFilter) {
+                    ctx.filter += ` ${currentFilter}(100%)`;
+                }
+                
+                ctx.drawImage(img, 0, 0);
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.download = 'edited-image.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            
+            img.src = originalImage;
+        });
+
+        // Gallery functionality
+        const galleryCategories = document.querySelectorAll('.category-btn');
+        const galleryGrid = document.querySelector('.gallery-grid');
+
+        // Gallery images data
+        const galleryImages = [
+            { src: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'nature', title: 'Mountain Landscape' },
+            { src: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?ixlib=rb-4.0.3&auto=format&fit=crop&w-800&q=80', category: 'urban', title: 'City Skyline' },
+            { src: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'abstract', title: 'Colorful Abstract' },
+            { src: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'nature', title: 'Forest Path' },
+            { src: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'urban', title: 'Modern Architecture' },
+            { src: 'https://images.unsplash.com/photo-1550684376-efcbd6e3f031?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'abstract', title: 'Liquid Art' },
+            { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'nature', title: 'Snowy Peaks' },
+            { src: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'urban', title: 'City Lights' }
+        ];
+
+        // Populate gallery
+        function populateGallery(category = 'all') {
+            galleryGrid.innerHTML = '';
+            
+            const filteredImages = category === 'all' 
+                ? galleryImages 
+                : galleryImages.filter(img => img.category === category);
+            
+            filteredImages.forEach(img => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.innerHTML = `
+                    <img src="${img.src}" alt="${img.title}">
+                    <p>${img.title}</p>
+                `;
+                
+                // Add click event to edit the image
+                galleryItem.addEventListener('click', function() {
+                    // Switch to editor page
+                    document.querySelectorAll('.nav-link').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    document.querySelector('[data-page="editor"]').classList.add('active');
+                    
+                    document.querySelectorAll('.page-container').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    document.getElementById('editor').classList.add('active');
+                    
+                    // Load the image
+                    imagePreview.src = img.src;
+                    imagePreview.style.display = 'block';
+                    placeholderImage.style.display = 'none';
+                    currentImage = img.src;
+                    originalImage = img.src;
+                    
+                    // Reset all controls
+                    resetControls();
+                    saveToHistory();
+                });
+                
+                galleryGrid.appendChild(galleryItem);
+            });
+        }
+
+        // Initialize gallery
+        populateGallery();
+
+        // Gallery category filter
+        galleryCategories.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Update active category button
+                galleryCategories.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Filter gallery
+                const category = this.getAttribute('data-category');
+                populateGallery(category);
+            });
+        });
+    </script>
+</body>
+</html>
